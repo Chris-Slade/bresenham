@@ -1,9 +1,9 @@
-use crate::coord::Coord;
+use crate::point::Point;
 use crate::screen::Screen;
 use anyhow::{bail, ensure, Result};
 use std::{convert::TryFrom, env, vec::Vec};
 
-mod coord;
+mod point;
 mod screen;
 
 static USAGE: &str = "USAGE
@@ -13,8 +13,8 @@ static USAGE: &str = "USAGE
 ";
 
 struct Opts {
-    dimensions: Coord,
-    lines: Vec<Coord>,
+    dimensions: Point,
+    lines: Vec<Point>,
 }
 
 fn main() -> Result<()> {
@@ -54,16 +54,16 @@ fn main() -> Result<()> {
 
 fn parse_opts(args: &Vec<String>) -> Result<Opts> {
     ensure!(args.len() < 3, USAGE);
-    let dimensions = Coord::try_from(args[1].as_str())?;
+    let dimensions = Point::try_from(args[1].as_str())?;
     let lines = parse_lines(&args[2..])?;
 
     return Ok(Opts { dimensions, lines });
 }
 
-fn parse_lines(lines: &[String]) -> Result<Vec<Coord>> {
+fn parse_lines(lines: &[String]) -> Result<Vec<Point>> {
     lines
         .iter()
-        .map(|line| Coord::try_from(line.as_str()))
+        .map(|line| Point::try_from(line.as_str()))
         .collect()
 }
 
@@ -76,7 +76,7 @@ fn draw_lines(opts: &Opts, screen: &mut Screen) {
     }
 }
 
-fn draw_line(screen: &mut Screen, start: &Coord, end: &Coord) {
+fn draw_line(screen: &mut Screen, start: &Point, end: &Point) {
     let mut point = *start; // Copy so we can mutate
     let dx = (end.x - point.x).abs();
     let sx = if point.x < end.x { 1 } else { -1 };

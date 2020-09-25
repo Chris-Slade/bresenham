@@ -3,18 +3,18 @@ use std::convert::TryFrom;
 use std::fmt;
 
 #[derive(Debug, Copy, Clone)]
-pub struct Coord {
+pub struct Point {
     pub x: i32,
     pub y: i32,
 }
 
-impl PartialEq for Coord {
+impl PartialEq for Point {
     fn eq(&self, other: &Self) -> bool {
         self.x == other.x && self.y == other.y
     }
 }
 
-impl TryFrom<&str> for Coord {
+impl TryFrom<&str> for Point {
     type Error = anyhow::Error;
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
@@ -27,11 +27,11 @@ impl TryFrom<&str> for Coord {
             .next()
             .ok_or(anyhow!("Missing y value: \"{}\"", value))?
             .parse::<i32>()?;
-        Ok(Coord { x, y })
+        Ok(Point { x, y })
     }
 }
 
-impl fmt::Display for Coord {
+impl fmt::Display for Point {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "({}, {})", self.x, self.y)?;
         Ok(())
@@ -44,16 +44,16 @@ mod tests {
 
     #[test]
     fn coord_partial_eq() {
-        assert_eq!(Coord { x: 1, y: 1 }, Coord { x: 1, y: 1 });
+        assert_eq!(Point { x: 1, y: 1 }, Point { x: 1, y: 1 });
     }
 
     #[test]
     fn coord_try_from() {
-        assert_eq!(Coord { x: 10, y: 20 }, Coord::try_from("10x20").unwrap());
+        assert_eq!(Point { x: 10, y: 20 }, Point::try_from("10x20").unwrap());
     }
 
     #[test]
     fn coord_display() {
-        assert_eq!("(25, 50)", format!("{}", Coord { x: 25, y: 50 }))
+        assert_eq!("(25, 50)", format!("{}", Point { x: 25, y: 50 }))
     }
 }
