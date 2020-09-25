@@ -1,4 +1,4 @@
-use anyhow::anyhow;
+use anyhow::{anyhow, Context, Result};
 use std::convert::TryFrom;
 use std::fmt;
 
@@ -19,16 +19,18 @@ impl TryFrom<&str> for Point {
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         let mut split = value.split("x");
-        let x = split
-            .next()
-            .ok_or(anyhow!("Missing x value: \"{}\"", value))?
-            .parse::<i32>()?;
-        let y = split
-            .next()
-            .ok_or(anyhow!("Missing y value: \"{}\"", value))?
-            .parse::<i32>()?;
+        let x =
+            parse(split.next()).with_context(|| format!("Unable to parse x in \"{}\"", value))?;
+        let y =
+            parse(split.next()).with_context(|| format!("Unable to parse y in \"{}\"", value))?;
         Ok(Point { x, y })
     }
+}
+
+fn parse(value: Option<&str>) -> Result<i32> {
+    Ok(value
+        .ok_or(anyhow!("Unable to parse point coordinate"))?
+        .parse::<i32>()?)
 }
 
 impl fmt::Display for Point {

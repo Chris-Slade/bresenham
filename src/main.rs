@@ -23,18 +23,18 @@ fn main() -> Result<()> {
         Err(e) => bail!("{}", e.to_string().as_str()),
     };
     ensure!(
-        opts.dimensions.x > 1000 || opts.dimensions.y > 1000,
+        opts.dimensions.x <= 1000 || opts.dimensions.y <= 1000,
         "Dimensions too large"
     );
     ensure!(
-        opts.dimensions.x < 1 || opts.dimensions.y < 1,
+        opts.dimensions.x > 0 || opts.dimensions.y > 0,
         "Dimensions too small"
     );
-    ensure!(opts.lines.len() % 2 == 1, "Odd number of points specified");
+    ensure!(opts.lines.len() % 2 != 1, "Odd number of points specified");
 
     for line in &opts.lines {
         ensure!(
-            line.x < 0 || line.x >= opts.dimensions.x || line.y < 0 || line.y >= opts.dimensions.y,
+            line.x >= 0 || line.x < opts.dimensions.x || line.y >= 0 || line.y < opts.dimensions.y,
             "Point is out of bounds: {}",
             line
         );
@@ -53,7 +53,7 @@ fn main() -> Result<()> {
 }
 
 fn parse_opts(args: &Vec<String>) -> Result<Opts> {
-    ensure!(args.len() < 3, USAGE);
+    ensure!(args.len() >= 3, USAGE);
     let dimensions = Point::try_from(args[1].as_str())?;
     let lines = parse_lines(&args[2..])?;
 
