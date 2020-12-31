@@ -1,9 +1,9 @@
-use crate::opts::{getopts, Opts};
-use crate::point::Point;
+use crate::opts::{getopts, Algorithm};
 use crate::screen::Screen;
 use anyhow::{Context, Result};
 use std::{convert::TryFrom, env};
 
+mod bresenham;
 mod opts;
 mod point;
 mod screen;
@@ -29,46 +29,12 @@ fn main() -> Result<()> {
         usize::try_from(opts.dimensions.y)?,
     );
 
-    draw_lines(&opts, &mut screen);
+    match opts.algorithm {
+        Algorithm::Bresenham => bresenham::draw_lines(&opts.points, &mut screen),
+        _ => panic!(),
+    }
 
     println!("{}", screen);
 
     Ok(())
-}
-
-fn draw_lines(opts: &Opts, screen: &mut Screen) {
-    for line in opts.points.chunks(2) {
-        match line {
-            [start, end] => draw_line(screen, start, end),
-            _ => panic!("draw_lines called with invalid options"),
-        }
-    }
-}
-
-fn draw_line(screen: &mut Screen, start: &Point, end: &Point) {
-    let mut point = *start; // Copy so we can mutate
-    let dx = (end.x - point.x).abs();
-    let sx = if point.x < end.x { 1 } else { -1 };
-    let dy = -(end.y - point.y).abs();
-    let sy = if point.y < end.y { 1 } else { -1 };
-    let mut err = dx + dy;
-    loop {
-        screen.set(
-            usize::try_from(point.x).unwrap(),
-            usize::try_from(point.y).unwrap(),
-            true,
-        );
-        if point.x == end.x && point.y == end.y {
-            return;
-        }
-        let e2 = 2 * err;
-        if e2 >= dy {
-            err += dy;
-            point.x += sx;
-        }
-        if e2 <= dx {
-            err += dx;
-            point.y += sy;
-        }
-    }
 }
