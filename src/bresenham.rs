@@ -22,7 +22,7 @@ pub fn draw_line(screen: &mut Screen, start: &Point, end: &Point) {
         screen.set(
             usize::try_from(point.x).unwrap(),
             usize::try_from(point.y).unwrap(),
-            true,
+            1.0,
         );
         if point.x == end.x && point.y == end.y {
             return;
