@@ -8,6 +8,13 @@ pub struct Point {
     pub y: i32,
 }
 
+impl Point {
+    #[allow(unused)]
+    pub fn new(x: i32, y: i32) -> Self {
+        Point { x, y }
+    }
+}
+
 impl PartialEq for Point {
     fn eq(&self, other: &Self) -> bool {
         self.x == other.x && self.y == other.y
