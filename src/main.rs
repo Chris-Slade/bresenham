@@ -1,12 +1,10 @@
-use crate::opts::{getopts, Algorithm};
-use crate::screen::Screen;
+use crate::opts::getopts;
+use crate::render::{algorithm::get_renderer, screen::Screen, Render};
 use anyhow::{Context, Result};
 use std::{convert::TryFrom, env};
 
-mod bresenham;
 mod opts;
-mod point;
-mod screen;
+mod render;
 
 static USAGE: &str = "USAGE
     ./bresenham [--algorithm=bresenham|xiaolinwu] WIDTHxHEIGHT X1xY1 X2xY2 [X3xY3 X4xY4 ...]
@@ -29,10 +27,8 @@ fn main() -> Result<()> {
         usize::try_from(opts.dimensions.y)?,
     );
 
-    match opts.algorithm {
-        Algorithm::Bresenham => bresenham::draw_lines(&opts.points, &mut screen),
-        _ => panic!(),
-    }
+    let renderer = get_renderer(opts.algorithm);
+    renderer.draw(&opts.points, &mut screen);
 
     println!("{}", screen);
 

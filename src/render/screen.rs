@@ -4,6 +4,8 @@ pub struct Screen {
     grid: Vec<Vec<f64>>,
 }
 
+// TODO Instead of direct access to "pixels," map from a (-1.0, -1.0), (1.0,
+// 1.0) coordinate space?
 impl Screen {
     pub fn new(x: usize, y: usize) -> Self {
         let mut grid: Vec<Vec<f64>> = Vec::with_capacity(x);

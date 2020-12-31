@@ -1,4 +1,7 @@
-use crate::point::Point;
+use crate::render::{
+    algorithm::{Algorithm, AlgorithmType},
+    point::Point,
+};
 use anyhow::{anyhow, ensure, Result};
 use std::convert::TryFrom;
 
@@ -7,28 +10,6 @@ pub struct Opts {
     pub dimensions: Point,
     pub points: Vec<Point>,
     pub algorithm: Algorithm,
-}
-
-#[derive(PartialEq, Debug)]
-pub enum Algorithm {
-    Bresenham,
-    XiaolinWu,
-    Midpoint,
-}
-
-impl Algorithm {
-    fn get_type(self: &Self) -> AlgorithmType {
-        match self {
-            Algorithm::Bresenham | Algorithm::XiaolinWu => AlgorithmType::Line,
-            Algorithm::Midpoint => AlgorithmType::Circle,
-        }
-    }
-}
-
-#[derive(PartialEq, Debug)]
-pub enum AlgorithmType {
-    Line,
-    Circle,
 }
 
 pub fn getopts(args: &mut Vec<String>) -> Result<Opts> {
