@@ -42,6 +42,10 @@ fn main() -> Result<()> {
         }
     }
 
+    for circle in opts.circles {
+        midpoint_circle::draw_circle(&mut screen, circle);
+    }
+
     println!("{}", screen);
 
     Ok(())
