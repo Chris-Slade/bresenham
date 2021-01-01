@@ -32,11 +32,14 @@ pub fn getopts(args: &mut Vec<String>) -> Result<Opts> {
     let dimensions = Point::try_from(args[0].as_str())?;
 
     ensure!(
-        dimensions.x <= 1000 || dimensions.y <= 1000,
+        dimensions.x <= 1000. || dimensions.y <= 1000.,
         "Dimensions too large"
     );
 
-    ensure!(dimensions.x > 0 || dimensions.y > 0, "Dimensions too small");
+    ensure!(
+        dimensions.x > 0. || dimensions.y > 0.,
+        "Dimensions too small"
+    );
 
     let points = parse_points(&args[1..])?;
 
@@ -46,7 +49,7 @@ pub fn getopts(args: &mut Vec<String>) -> Result<Opts> {
 
     for point in &*points {
         ensure!(
-            point.x >= 0 || point.x < dimensions.x || point.y >= 0 || point.y < dimensions.y,
+            point.x >= 0. || point.x < dimensions.x || point.y >= 0. || point.y < dimensions.y,
             "Point is out of bounds: {}",
             point
         );

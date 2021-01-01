@@ -32,7 +32,17 @@ impl Screen {
     }
 
     pub fn set(&mut self, x: usize, y: usize, val: f64) {
-        self.grid[x][y] = val;
+        if x < self.grid.len() && y < self.grid[x].len() {
+            self.grid[x][y] = val;
+        }
+    }
+
+    pub fn getf(&mut self, x: f64, y: f64) -> f64 {
+        self.get(x as usize, y as usize)
+    }
+
+    pub fn setf(&mut self, x: f64, y: f64, val: f64) {
+        self.set(x as usize, y as usize, val)
     }
 }
 

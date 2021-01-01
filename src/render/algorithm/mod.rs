@@ -1,5 +1,6 @@
 use crate::render::Render;
 use bresenham::Bresenham;
+use xiaolinwu::XiaolinWu;
 
 pub mod bresenham;
 pub mod xiaolinwu;
@@ -26,9 +27,10 @@ pub enum AlgorithmType {
     Circle,
 }
 
-pub fn get_renderer(algorithm: Algorithm) -> impl Render {
+pub fn get_renderer(algorithm: Algorithm) -> Box<dyn Render> {
     match algorithm {
-        Algorithm::Bresenham => Bresenham {},
-        _ => panic!(),
+        Algorithm::Bresenham => Box::new(Bresenham {}),
+        Algorithm::XiaolinWu => Box::new(XiaolinWu {}),
+        Algorithm::Midpoint => unimplemented!(), // TODO
     }
 }

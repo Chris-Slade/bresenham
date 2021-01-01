@@ -4,13 +4,13 @@ use std::fmt;
 
 #[derive(Debug, Copy, Clone)]
 pub struct Point {
-    pub x: i32,
-    pub y: i32,
+    pub x: f64,
+    pub y: f64,
 }
 
 impl Point {
     #[allow(unused)]
-    pub fn new(x: i32, y: i32) -> Self {
+    pub fn new(x: f64, y: f64) -> Self {
         Point { x, y }
     }
 }
@@ -34,10 +34,10 @@ impl TryFrom<&str> for Point {
     }
 }
 
-fn parse(value: Option<&str>) -> Result<i32> {
+fn parse(value: Option<&str>) -> Result<f64> {
     Ok(value
         .ok_or(anyhow!("Unable to parse point coordinate"))?
-        .parse::<i32>()?)
+        .parse::<f64>()?)
 }
 
 impl fmt::Display for Point {

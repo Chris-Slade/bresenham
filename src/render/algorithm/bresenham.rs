@@ -1,5 +1,4 @@
 use crate::render::{point::Point, screen::Screen, Render};
-use std::convert::TryFrom;
 
 pub struct Bresenham {}
 
@@ -17,20 +16,16 @@ impl Render for Bresenham {
 fn draw_line(screen: &mut Screen, start: &Point, end: &Point) {
     let mut point = *start; // Copy so we can mutate
     let dx = (end.x - point.x).abs();
-    let sx = if point.x < end.x { 1 } else { -1 };
+    let sx = if point.x < end.x { 1.0 } else { -1.0 };
     let dy = -(end.y - point.y).abs();
-    let sy = if point.y < end.y { 1 } else { -1 };
+    let sy = if point.y < end.y { 1.0 } else { -1.0 };
     let mut err = dx + dy;
     loop {
-        screen.set(
-            usize::try_from(point.x).unwrap(),
-            usize::try_from(point.y).unwrap(),
-            1.0,
-        );
+        screen.setf(point.x, point.y, 1.0);
         if point.x == end.x && point.y == end.y {
             return;
         }
-        let e2 = 2 * err;
+        let e2 = 2.0 * err;
         if e2 >= dy {
             err += dy;
             point.x += sx;

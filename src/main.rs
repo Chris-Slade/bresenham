@@ -1,7 +1,7 @@
 use crate::opts::getopts;
-use crate::render::{algorithm::get_renderer, screen::Screen, Render};
+use crate::render::{algorithm::get_renderer, screen::Screen};
 use anyhow::{Context, Result};
-use std::{convert::TryFrom, env};
+use std::env;
 
 mod opts;
 mod render;
@@ -22,10 +22,7 @@ fn main() -> Result<()> {
     let mut args = env::args().collect::<Vec<String>>();
     let opts = getopts(&mut args).context(USAGE)?;
 
-    let mut screen = Screen::new(
-        usize::try_from(opts.dimensions.x)?,
-        usize::try_from(opts.dimensions.y)?,
-    );
+    let mut screen = Screen::new(opts.dimensions.x as usize, opts.dimensions.y as usize);
 
     let renderer = get_renderer(opts.algorithm);
     renderer.draw(&opts.points, &mut screen);
