@@ -1,96 +1,63 @@
-use crate::render::{
-    algorithm::{Algorithm, AlgorithmType},
-    point::Point,
-};
+use crate::render::vec::{try_parse_vec2, try_parse_vec3, try_parse_vec4};
 use anyhow::{anyhow, ensure, Result};
-use std::convert::TryFrom;
+use glam::{Vec2, Vec3, Vec4};
 
 #[derive(PartialEq, Debug)]
 pub struct Opts {
-    pub dimensions: Point,
-    pub points: Vec<Point>,
-    pub algorithm: Algorithm,
+    pub dimensions: Vec2,
+    pub lines: Vec<Vec4>,
+    pub circles: Vec<Vec3>,
+    pub antialias: bool,
 }
 
 pub fn getopts(args: &mut Vec<String>) -> Result<Opts> {
     ensure!(args.len() > 0, "Insufficient arguments");
-    args.remove(0); // Get rid of the executable
 
-    let algorithm = get_algorithm(args)?.unwrap_or(Algorithm::Bresenham);
+    let mut iter = args.iter();
+    iter.next(); // Skip executable
 
-    // Line algorithms need dimension + at least two points, circle only needs
-    // one point
-    ensure!(
-        args.len()
-            >= match algorithm.get_type() {
-                AlgorithmType::Line => 3,
-                AlgorithmType::Circle => 2,
-            },
-        "Insufficient arguments"
-    );
+    let mut dimensions: Option<Vec2> = None;
+    let mut lines: Vec<Vec4> = Vec::new();
+    let mut circles: Vec<Vec3> = Vec::new();
+    let mut antialias = false;
 
-    let dimensions = Point::try_from(args[0].as_str())?;
-
-    ensure!(
-        dimensions.x <= 1000. || dimensions.y <= 1000.,
-        "Dimensions too large"
-    );
-
-    ensure!(
-        dimensions.x > 0. || dimensions.y > 0.,
-        "Dimensions too small"
-    );
-
-    let points = parse_points(&args[1..])?;
-
-    if algorithm.get_type() == AlgorithmType::Line {
-        ensure!(points.len() % 2 != 1, "Odd number of points specified");
-    }
-
-    for point in &*points {
-        ensure!(
-            point.x >= 0. || point.x < dimensions.x || point.y >= 0. || point.y < dimensions.y,
-            "Point is out of bounds: {}",
-            point
-        );
-    }
-
-    return Ok(Opts {
-        algorithm,
-        dimensions,
-        points,
-    });
-}
-
-fn get_algorithm(args: &mut Vec<String>) -> Result<Option<Algorithm>> {
-    // Find the argument index
-    let index = args
-        .iter()
-        .position(|arg| arg == "--algorithm" || arg == "-a");
-    match index {
-        Some(index) => {
-            if index + 1 >= args.len() {
-                Err(anyhow!("{} requires a value", args[index]))
-            } else {
-                args.remove(index); // Remove the --algorithm
-                let value = args.remove(index); // Get the value
-                match value.as_str() {
-                    "bresenham" => Ok(Some(Algorithm::Bresenham)),
-                    "xiaolinwu" => Ok(Some(Algorithm::XiaolinWu)),
-                    "circle" | "midpointcircle" | "midpoint" => Ok(Some(Algorithm::Midpoint)),
-                    _ => Err(anyhow!("Invalid algorithm: {}", value)),
+    while let Some(arg) = iter.next() {
+        match arg.as_str() {
+            "--dimensions" | "-d" => {
+                if let Some(val) = iter.next() {
+                    let d = try_parse_vec2(val)?;
+                    ensure!(d.x <= 1000. || d.y <= 1000., "Dimensions too large");
+                    ensure!(d.x > 0. || d.y > 0., "Dimensions too small");
+                    dimensions = Some(d);
                 }
             }
+            "--antialias" | "-a" => {
+                antialias = true;
+            }
+            "--line" | "-l" => {
+                if let Some(val) = iter.next() {
+                    lines.push(try_parse_vec4(val)?);
+                }
+            }
+            "--circle" | "-c" => {
+                if let Some(val) = iter.next() {
+                    circles.push(try_parse_vec3(val)?);
+                }
+            }
+            _ => eprintln!("Unrecognized argument: {}", arg),
         }
-        None => Ok(None),
     }
-}
 
-fn parse_points(points: &[String]) -> Result<Vec<Point>> {
-    points
-        .iter()
-        .map(|line| Point::try_from(line.as_str()))
-        .collect()
+    if let Some(dimensions) = dimensions {
+        Ok(Opts {
+            dimensions,
+            antialias,
+            lines,
+            circles,
+        })
+    } else {
+        Err(anyhow!("Dimensions not specified"))
+    }
 }
 
 #[cfg(test)]
@@ -110,9 +77,8 @@ mod tests {
         assert_eq!(
             getopts(&mut args).unwrap(),
             Opts {
-                dimensions: Point::new(25, 25),
-                points: vec![Point::new(1, 1), Point::new(2, 2)],
-                algorithm: Algorithm::Bresenham,
+                dimensions: Vec2::new(25.0, 25.0),
+                points: vec![Vec2::new(1.0, 1.0), Vec2::new(2.0, 2.0)],
             }
         );
     }

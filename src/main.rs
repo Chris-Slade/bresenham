@@ -1,21 +1,31 @@
 use crate::opts::getopts;
-use crate::render::{algorithm::get_renderer, screen::Screen};
+use crate::render::{
+    algorithm::{bresenham, midpoint_circle, xiaolinwu},
+    screen::Screen,
+};
 use anyhow::{Context, Result};
 use std::env;
 
 mod opts;
 mod render;
 
-static USAGE: &str = "USAGE
-    ./bresenham [--algorithm=bresenham|xiaolinwu] WIDTHxHEIGHT X1xY1 X2xY2 [X3xY3 X4xY4 ...]
+static USAGE: &str = "\
+USAGE:
 
-    ./bresenham --algorithm=circle WIDTHxHEIGHT X1xY1 [X2xY2 ...]
+    bresenham [--antialias|-a] [--line|l 'X1 Y1 X2 Y2' ...] [--circle|-c 'X Y R']
 
-    Draw a line or circle using the given points and algorithm.
+OPTIONS:
 
-    If no algorithm is provided, it defaults to Bresenham.
+    --line, -l
+        Draw a line using the given points. Takes 4 whole numbers, indicating \
+        the starting and ending (x, y) pairs.
 
-    Each XxY point is 0-indexed, and must be between (0, 0) and (WIDTH - 1, HEIGHT - 1).
+    --circle, -c
+        Draw a circle. Takes 3 whole numbers, indicating the (x, y) of the \
+        center of the circle and its radius.
+
+    --antialias, -a
+        Use an anti-aliased drawing algorithm if avaiable.
 ";
 
 fn main() -> Result<()> {
@@ -24,8 +34,13 @@ fn main() -> Result<()> {
 
     let mut screen = Screen::new(opts.dimensions.x as usize, opts.dimensions.y as usize);
 
-    let renderer = get_renderer(opts.algorithm);
-    renderer.draw(&opts.points, &mut screen);
+    for line in opts.lines {
+        if opts.antialias {
+            xiaolinwu::draw_line(&mut screen, line);
+        } else {
+            bresenham::draw_line(&mut screen, line);
+        }
+    }
 
     println!("{}", screen);
 

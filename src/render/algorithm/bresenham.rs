@@ -1,29 +1,27 @@
-use crate::render::{point::Point, screen::Screen, RenderLine};
+use crate::render::screen::Screen;
+use glam::{Vec2, Vec4};
 
-pub struct Bresenham {}
-
-impl RenderLine for Bresenham {
-    fn draw_line(&self, screen: &mut Screen, start: &Point, end: &Point) {
-        let mut point = *start; // Copy so we can mutate
-        let dx = (end.x - point.x).abs();
-        let sx = if point.x < end.x { 1.0 } else { -1.0 };
-        let dy = -(end.y - point.y).abs();
-        let sy = if point.y < end.y { 1.0 } else { -1.0 };
-        let mut err = dx + dy;
-        loop {
-            screen.setf(point.x, point.y, 1.0);
-            if point.x == end.x && point.y == end.y {
-                return;
-            }
-            let e2 = 2.0 * err;
-            if e2 >= dy {
-                err += dy;
-                point.x += sx;
-            }
-            if e2 <= dx {
-                err += dx;
-                point.y += sy;
-            }
+pub fn draw_line(screen: &mut Screen, line: Vec4) {
+    let mut start = Vec2::from(line);
+    let end = Vec2::new(line.z, line.w);
+    let dx = (end.x - start.x).abs();
+    let sx = if start.x < end.x { 1.0 } else { -1.0 };
+    let dy = -(end.y - start.y).abs();
+    let sy = if start.y < end.y { 1.0 } else { -1.0 };
+    let mut err = dx + dy;
+    loop {
+        screen.set(start.x as usize, start.y as usize, 1.0);
+        if start.x == end.x && start.y == end.y {
+            return;
+        }
+        let e2 = 2.0 * err;
+        if e2 >= dy {
+            err += dy;
+            start.x += sx;
+        }
+        if e2 <= dx {
+            err += dx;
+            start.y += sy;
         }
     }
 }

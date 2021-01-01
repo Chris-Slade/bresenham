@@ -1,61 +1,58 @@
-use crate::render::{point::Point, screen::Screen, RenderLine};
+use crate::render::screen::Screen;
+use glam::{Vec2, Vec4};
 use std::mem;
 
-pub struct XiaolinWu {}
-
-impl RenderLine for XiaolinWu {
-    fn draw_line(&self, screen: &mut Screen, start: &Point, end: &Point) {
-        let mut x1 = start.x as f64;
-        let mut y1 = start.y as f64;
-        let mut x2 = end.x as f64;
-        let mut y2 = end.y as f64;
-        let (mut dx, mut dy) = (x2 - x1, y2 - y1);
-        let steep = dx < dy;
-        let p = |x: f64, y: f64| {
-            if steep {
-                Point::new(y, x)
-            } else {
-                Point::new(x, y)
-            }
-        };
-        let mut draw = |p: Point, val: f64| {
-            screen.set(p.x as usize, p.y as usize, val);
-        };
-
+pub fn draw_line(screen: &mut Screen, line: Vec4) {
+    let mut x1 = line.x;
+    let mut y1 = line.y;
+    let mut x2 = line.z;
+    let mut y2 = line.w;
+    let (mut dx, mut dy) = (x2 - x1, y2 - y1);
+    let steep = dx < dy;
+    let p = |x: f32, y: f32| {
         if steep {
-            mem::swap(&mut x1, &mut y1);
-            mem::swap(&mut x2, &mut y2);
-            mem::swap(&mut dx, &mut dy);
+            Vec2::new(y, x)
+        } else {
+            Vec2::new(x, y)
         }
-        if x2 < x1 {
-            mem::swap(&mut x1, &mut x2);
-            mem::swap(&mut y1, &mut y2);
-        }
+    };
+    let mut draw = |p: Vec2, val: f32| {
+        screen.draw(p.x as usize, p.y as usize, val);
+    };
 
-        let gradient = dy / dx;
-        let mut intery = y1 + ifract(x1) * gradient;
-        let mut draw_endpoint = |point: Point| {
-            let xend = point.x.round();
-            let yend = point.y + gradient * (xend - point.x);
-            let xgap = ifract(point.x + 0.5);
-            let (px, py) = (xend.trunc(), yend.trunc());
-            draw(p(px, py), ifract(yend) * xgap);
-            draw(p(px, py + 1.0), yend.fract() * xgap);
-            return px as usize;
-        };
+    if steep {
+        mem::swap(&mut x1, &mut y1);
+        mem::swap(&mut x2, &mut y2);
+        mem::swap(&mut dx, &mut dy);
+    }
+    if x2 < x1 {
+        mem::swap(&mut x1, &mut x2);
+        mem::swap(&mut y1, &mut y2);
+    }
 
-        let xstart = draw_endpoint(p(start.x, start.y)) + 1;
-        let xend = draw_endpoint(p(end.x, end.y));
+    let gradient = dy / dx;
+    let mut intery = y1 + ifract(x1) * gradient;
+    let mut draw_endpoint = |point: Vec2| {
+        let xend = point.x.round();
+        let yend = point.y + gradient * (xend - point.x);
+        let xgap = ifract(point.x + 0.5);
+        let (px, py) = (xend.trunc(), yend.trunc());
+        draw(p(px, py), ifract(yend) * xgap);
+        draw(p(px, py + 1.0), yend.fract() * xgap);
+        return px as usize;
+    };
 
-        for x in xstart..xend {
-            let y = intery.trunc();
-            draw(p(x as f64, y), ifract(intery));
-            draw(p(x as f64, y + 1.0), intery.fract());
-            intery += gradient;
-        }
+    let xstart = draw_endpoint(p(line.x, line.y)) + 1;
+    let xend = draw_endpoint(p(line.z, line.w));
+
+    for x in xstart..xend {
+        let y = intery.trunc();
+        draw(p(x as f32, y), ifract(intery));
+        draw(p(x as f32, y + 1.0), intery.fract());
+        intery += gradient;
     }
 }
 
-fn ifract(x: f64) -> f64 {
+fn ifract(x: f32) -> f32 {
     1.0 - x.fract()
 }
