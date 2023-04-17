@@ -10,7 +10,7 @@ pub struct Opts {
     pub antialias: bool,
 }
 
-pub fn getopts(args: &mut Vec<String>) -> Result<Opts> {
+pub fn getopts(args: &mut Vec<&str>) -> Result<Opts> {
     ensure!(args.len() > 0, "Insufficient arguments");
 
     let mut iter = args.iter();
@@ -22,7 +22,7 @@ pub fn getopts(args: &mut Vec<String>) -> Result<Opts> {
     let mut antialias = false;
 
     while let Some(arg) = iter.next() {
-        match arg.as_str() {
+        match *arg {
             "--dimensions" | "-d" => {
                 if let Some(val) = iter.next() {
                     let d = try_parse_vec2(val)?;
@@ -67,18 +67,22 @@ mod tests {
     #[test]
     fn test_getopt() {
         let mut args = vec![
-            "./bresenham".to_owned(),
-            "25x25".to_owned(),
-            "1x1".to_owned(),
-            "2x2".to_owned(),
-            "--algorithm".to_owned(),
-            "bresenham".to_owned(),
+            "./bresenham",
+            "-d",
+            "25 25",
+            "--antialias",
+            "--line",
+            "1 1 2 2",
+            "--algorithm",
+            "bresenham",
         ];
         assert_eq!(
             getopts(&mut args).unwrap(),
             Opts {
                 dimensions: Vec2::new(25.0, 25.0),
-                points: vec![Vec2::new(1.0, 1.0), Vec2::new(2.0, 2.0)],
+                antialias: true,
+                lines: vec![Vec4::new(1.0, 1.0, 2.0, 2.0)],
+                circles: vec![],
             }
         );
     }

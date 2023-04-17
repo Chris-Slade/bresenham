@@ -38,7 +38,6 @@ impl Screen {
     }
 
     pub fn draw(&mut self, x: usize, y: usize, val: f32) {
-        println!("drawing {} {}", x, y); // XXX
         if self.in_bounds(x, y) {
             self.grid[x][y] = self.get(x, y) + val;
         }

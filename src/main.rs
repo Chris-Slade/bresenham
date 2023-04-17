@@ -12,9 +12,12 @@ mod render;
 static USAGE: &str = "\
 USAGE:
 
-    bresenham [--antialias|-a] [--line|l 'X1 Y1 X2 Y2' ...] [--circle|-c 'X Y R']
+    bresenham --dimensions 'X Y' [--antialias|-a] [--line|l 'X1 Y1 X2 Y2' ...] [--circle|-c 'X Y R']
 
 OPTIONS:
+
+    --dimensions, -d
+        Specify the dimensions of the output drawing.
 
     --line, -l
         Draw a line using the given points. Takes 4 whole numbers, indicating \
@@ -29,8 +32,9 @@ OPTIONS:
 ";
 
 fn main() -> Result<()> {
-    let mut args = env::args().collect::<Vec<String>>();
-    let opts = getopts(&mut args).context(USAGE)?;
+    let args = env::args().collect::<Vec<String>>();
+    let opts =
+        getopts(&mut args.iter().map(AsRef::as_ref).collect::<Vec<&str>>()).context(USAGE)?;
 
     let mut screen = Screen::new(opts.dimensions.x as usize, opts.dimensions.y as usize);
 

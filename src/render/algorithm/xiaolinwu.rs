@@ -29,7 +29,6 @@ pub fn draw_line(screen: &mut Screen, line: Vec4) {
     let gradient = if dx != 0.0 { dy / dx } else { 1.0 };
     let mut intery = y1 + ifract(x1) * gradient;
     let mut draw_endpoint = |point: Vec2| {
-        println!("draw_endpoint xend: {}", point.x);
         let xend = point.x.round();
         let yend = point.y + gradient * (xend - point.x);
         let xgap = ifract(point.x + 0.5);

@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn coord_try_from() {
-        assert_eq!(Vec2 { x: 10.0, y: 20.0 }, try_parse_vec2("10x20").unwrap());
+        assert_eq!(Vec2 { x: 10.0, y: 20.0 }, try_parse_vec2("10 20").unwrap());
     }
 
     #[test]
